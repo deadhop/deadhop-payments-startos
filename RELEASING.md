@@ -82,6 +82,21 @@ git add -A && git commit -m "deadhop-payments 0.2.0" && git push -u origin follo
 Stop instead of merging when a check fails twice, the twin is red, or either pull request
 gained commits nobody reviewed.
 
+## Test a release candidate
+
+Before a final release, a pre-release (`vX.Y.Z-rc.N`, `dashboard-vX.Y.Z-rc.N`) can be packaged on a
+branch, and tagged there to exercise `release.yml` (it publishes a GitHub pre-release):
+
+```sh
+git switch -c follow/X.Y.Z-rc.N origin/main
+just bump --pre                 # the newest pre-releases
+just check && git add -A && git commit -m "deadhop-payments X.Y.Z-rc.N:0" && git push -u origin HEAD
+git tag -a vX.Y.Z-rc.N_0 -m "deadhop payments X.Y.Z-rc.N:0 (pre-release)" && git push origin vX.Y.Z-rc.N_0
+```
+
+Sideload it on the test StartOS over the current version, and check that the service key, the
+settings and the invoices survive. Pre-releases never go to main.
+
 ## A packaging-only fix
 
 A change under `startos/`, `instructions.md` or the profile, with the same images:
@@ -108,10 +123,13 @@ Or sideload it from the UI: **Sideload** (top bar).
 
 ## The signing key
 
-Every release is signed with the same key (repository secret `DEV_KEY`, an Ed25519 PEM). StartOS
-refuses to update an installed package from a file signed with another key. Keep the key's
-backup with the project's other release secrets; if it is ever lost, users must uninstall and
-reinstall, so say that in the release notes.
+Every release is signed with the same key (repository secret `DEV_KEY`, an Ed25519 PEM), so
+users who trust it once see every later release as signed by a known developer. Pull-request
+builds use a throwaway key and show as *Unknown key*. StartOS 0.4.2.1 still offers **Update** for a
+file signed by another key (tested: rc.1 from a pull request, updated to the release-signed
+rc.2:1, settings and data kept), but warns that it is untrusted. Keep the key's backup with the
+project's other release secrets; a lost key means every user sees an unknown signer from then on,
+so say that in the release notes.
 
 ## When parity fails
 
