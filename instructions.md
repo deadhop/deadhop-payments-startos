@@ -14,7 +14,7 @@ server can spend what you receive.
 1. **Choose indexer**: Fulcrum or Electrs on this server. It must be installed and synced.
 2. Start the service and open the **Dashboard** interface over HTTPS (passkey sign-in needs
    it). The setup page asks a few questions and makes your operator key with a passkey.
-3. **Actions → Configure**: enter the values the setup page lists (the account key and the
+3. **Actions & Config → Configure**: enter the values the setup page lists (the account key and the
    operators), and save. The service restarts and starts serving.
 4. Reload the dashboard and sign in.
 

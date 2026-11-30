@@ -23,11 +23,11 @@ them. It needs Fulcrum or Electrs on the same server.
 ## Install
 
 1. Download `deadhop-payments_x86_64.s9pk` (or `_aarch64`) from the
-   [latest release](https://github.com/deadhop/deadhop-payments-startos/releases/latest).
-2. In StartOS: **System → Sideload**, and pick the file.
+   [releases page](https://github.com/deadhop/deadhop-payments-startos/releases).
+2. In StartOS: **Sideload** (top bar), and pick the file.
 3. Run the **Choose indexer** task (Fulcrum or Electrs), then start the service.
 4. Open the **Dashboard** interface. Its setup page asks a few questions and lists what to
-   enter in **Actions → Configure**.
+   enter in **Actions & Config → Configure**.
 
 Every step, with what to check before your first real payment:
 [Run it on StartOS](https://deadhop.run/docs/deploy-startos.html).

@@ -104,7 +104,7 @@ start-cli --host https://<server> auth login
 start-cli --host https://<server> package install --sideload deadhop-payments_x86_64.s9pk
 ```
 
-Or sideload it from the UI: **System → Sideload**.
+Or sideload it from the UI: **Sideload** (top bar).
 
 ## The signing key
 

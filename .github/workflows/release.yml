@@ -56,4 +56,4 @@ jobs:
             --title "deadhop payments $(jq -r '"\(.version):\(.revision)"' release.json)" \
             --notes "$(jq -r .notes release.json)
 
-          Sideload in StartOS: System → Sideload, then pick the file for your server's architecture (x86_64 or aarch64)."
+          Sideload in StartOS: Sideload (top bar), then pick the file for your server's architecture (x86_64 or aarch64)."
