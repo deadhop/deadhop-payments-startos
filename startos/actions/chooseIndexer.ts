@@ -39,6 +39,20 @@ const inputSpec = InputSpec.of({
               'Connect with TLS. Plain TCP to another machine shows your addresses to anyone on the way.',
             default: true,
           }),
+          fingerprint: Value.text({
+            name: 'Certificate fingerprint (TLS)',
+            description:
+              'The SHA-256 fingerprint of its certificate, as deadhop fingerprint prints it, for a self-signed one. Leave empty for a certificate from a public authority.',
+            default: null,
+            required: false,
+            placeholder: '64 hex characters',
+            patterns: [
+              {
+                regex: '^([0-9a-fA-F]{2}:?){31}[0-9a-fA-F]{2}$',
+                description: '64 hex characters, colons allowed',
+              },
+            ],
+          }),
           network: Value.select({
             name: 'Bitcoin network',
             description: 'The chain that server indexes.',
@@ -83,10 +97,11 @@ export const chooseIndexer = sdk.Action.withInput(
   async ({ effects, input }) => {
     const choice = input.indexer
     if (choice.selection === 'external') {
-      const { host, port, tls, network } = choice.value
+      const { host, port, tls, network, fingerprint } = choice.value
+      const pin = fingerprint?.replace(/:/g, '').toLowerCase() || undefined
       await storeJson.merge(effects, {
         indexer: 'external',
-        external: { host: host.trim(), port, tls, network },
+        external: { host: host.trim(), port, tls, network, fingerprint: pin },
       })
     } else {
       await storeJson.merge(effects, { indexer: choice.selection })

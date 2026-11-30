@@ -36,6 +36,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
     ...entered,
   }
   if (electrum) env.DEADHOP_ELECTRUM = electrum
+  if (external?.tls && external.fingerprint)
+    env.DEADHOP_ELECTRUM_CERT_SHA256 = external.fingerprint
 
   const server = sdk.SubContainer.of(
     effects,

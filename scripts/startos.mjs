@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import {
+  NoRelease,
   Problem,
   checkImage,
   differences,
@@ -58,8 +59,15 @@ async function bump(o) {
     if (!o.notes) throw new Problem('--revision needs --notes: what changed in the packaging');
     next = { ...current, revision: current.revision + 1, notes: o.notes };
   } else {
-    const server = await findRelease('server', { tag: o.server ?? null, pre: !!o.pre });
-    const dashboard = await findRelease('dashboard', { tag: o.dashboard ?? null, pre: !!o.pre });
+    let server, dashboard;
+    try {
+      server = await findRelease('server', { tag: o.server ?? null, pre: !!o.pre });
+      dashboard = await findRelease('dashboard', { tag: o.dashboard ?? null, pre: !!o.pre });
+    } catch (e) {
+      if (!(e instanceof NoRelease)) throw e;
+      console.log(`nothing to follow: ${e.message}`);
+      return;
+    }
     next = nextRelease(current, server, dashboard, o.notes ?? releaseNotes(server, dashboard));
   }
   if (!next) {

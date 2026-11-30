@@ -16,6 +16,7 @@ export const shape = z.looseObject({
       host: z.string(),
       port: z.number(),
       tls: z.boolean(),
+      fingerprint: z.string().optional(),
       network: z.enum(['bitcoin', 'testnet', 'signet', 'regtest']),
     })
     .optional()
