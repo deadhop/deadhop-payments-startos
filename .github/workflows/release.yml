@@ -36,14 +36,18 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          path: s9pk
-          merge-multiple: true
+      # Start9's build uploads each .s9pk unzipped (archive: false), which
+      # download-artifact cannot read; the API serves the file as it is.
+      - name: Download the .s9pk files
+        run: |
+          mkdir -p s9pk
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -q '.artifacts[] | select(.name | endswith(".s9pk")) | "\(.id) \(.name)"' |
+            while read -r id name; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "s9pk/$name"; done
       - name: GitHub Release
         run: |
           ls -la s9pk
