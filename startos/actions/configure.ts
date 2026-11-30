@@ -42,11 +42,17 @@ export const configure = sdk.Action.withInput(
   async ({ effects }) =>
     (await storeJson.read((s) => s.settings).const(effects)) ?? {},
   async ({ effects, input }) => {
-    // Keep only what was entered: an empty field leaves the setting unset.
+    // Keep only what was entered: an empty field leaves the setting unset,
+    // and so does "false" (a select always has a value). That matches Umbrel,
+    // where an untouched setting is absent, and keeps a service with no
+    // operator yet in setup mode.
     const values: Record<string, string> = {}
     for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
-      if (typeof v === 'string' && v.trim() !== '') values[k] = v.trim()
+      if (typeof v === 'string' && v.trim() !== '' && v !== 'false')
+        values[k] = v.trim()
     }
-    await storeJson.merge(effects, { settings: values })
+    // Replace, not merge: a field emptied here must disappear from the service.
+    const store = await storeJson.read().once()
+    await storeJson.write(effects, { ...store, settings: values })
   },
 )
