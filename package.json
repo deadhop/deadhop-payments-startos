@@ -1,0 +1,14 @@
+{
+  "name": "deadhop-payments-startos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@start9labs/start-sdk": "4.1.0"
+  },
+  "devDependencies": {
+    "yaml": "2.8.1"
+  }
+}

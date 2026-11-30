@@ -1,0 +1,47 @@
+# The package's gate (just check), parity with the Umbrel app, and the .s9pk
+# built for x86_64 and aarch64 with Start9's own build workflow. On a pull
+# request parity must hold against deadhop/umbrel's branch of the same name
+# (or its main); on main it only warns, because the two repositories merge one
+# after the other.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The follow workflow opens its pull requests with GITHUB_TOKEN, which
+  # starts no pull_request run; it dispatches this instead.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/startos.mjs check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  parity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/startos.mjs parity ${{ github.ref == 'refs/heads/main' && '--report' || '' }}
+
+  s9pk:
+    permissions:
+      contents: read
+    uses: Start9Labs/start-technologies/.github/workflows/build.yml@master
