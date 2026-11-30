@@ -155,7 +155,7 @@ async function parity(o) {
   const id = packageId();
   const branch = gitBranch();
   const repo = 'deadhop/umbrel';
-  const files = await Promise.all([`releases/${id}.json`, `profile/${id}.json`, 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch)));
+  const files = await Promise.all([`releases/${id}.json`, `profile/${id}.json`, 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: 10 * 60_000 })));
   let out = [];
   if (files.some((f) => f === null)) {
     out = [`${repo} has no releases/${id}.json, profile/${id}.json or scripts/release-lib.mjs on ${branch} or main`];

@@ -64,6 +64,15 @@ git add -A && git commit -m "deadhop-payments 0.2.0" && git push -u origin follo
 
 ## Merge a follow pull request
 
+Two things to expect on a pull request the job opened:
+
+- GitHub holds its `pull_request` checks until a maintainer approves them (**Approve workflows to
+  run** on the pull request): the bot opened it. The `workflow_dispatch` run the job started is
+  already there.
+- On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
+  since the two jobs push a little apart. If the twin never comes, it fails: run the other
+  repository's follow job.
+
 1. Open the pull request here and its twin in deadhop/umbrel (same branch name).
 2. Both are green: `check`, `parity` and, here, `s9pk` (both architectures built).
 3. Sideload the `.s9pk` from this pull request's `s9pk` artifacts on a test StartOS (below):
