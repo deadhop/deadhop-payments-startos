@@ -12,15 +12,24 @@ const defaultRelays =
   settings.find((s) => s.name === 'DEADHOP_RELAYS')?.default ?? ''
 
 export const main = sdk.setupMain(async ({ effects }) => {
-  const entered = (await storeJson.read((s) => s.settings).const(effects)) ?? {}
+  const store = await storeJson.read().const(effects)
+  const entered = store?.settings ?? {}
   const indexer = await selectedIndexer(effects)
-  const electrum = indexer ? await electrumBridge(effects, indexer) : null
+  // An indexer on this server: its bridge address, on mainnet (the only
+  // chain StartOS's Bitcoin runs). An external one: the address and network
+  // entered in Choose indexer.
+  const external = indexer === 'external' ? store?.external : undefined
+  const electrum = external
+    ? `${external.tls ? 'tls://' : ''}${external.host}:${external.port}`
+    : indexer && indexer !== 'external'
+      ? await electrumBridge(effects, indexer)
+      : null
 
   // The service: only outbound connections, to the relays and to the chosen
   // Electrum server. Without operators yet it waits in setup mode, and the
   // dashboard's setup page says what to enter in Configure.
   const env: Record<string, string> = {
-    DEADHOP_NETWORK: 'bitcoin',
+    DEADHOP_NETWORK: external?.network ?? 'bitcoin',
     DEADHOP_DATA_DIR: '/data',
     DEADHOP_PUBLIC_DIR: '/public',
     DEADHOP_RELAYS: defaultRelays,

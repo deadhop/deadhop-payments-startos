@@ -19,6 +19,7 @@ export type Setting = {
 export const settings: Setting[] = profile.settings
 
 export type Indexer = 'electrs' | 'fulcrum'
+export type IndexerChoice = Indexer | 'external'
 
 // electrs and fulcrum are optional dependencies this package does not
 // depend on at the npm level, so their host ids are literals. Both serve
@@ -30,7 +31,7 @@ const INDEXER_HOSTS: Record<Indexer, { packageId: string; hostId: string }> = {
 
 export async function selectedIndexer(
   effects: T.Effects,
-): Promise<Indexer | undefined> {
+): Promise<IndexerChoice | undefined> {
   return (await storeJson.read((s) => s.indexer).const(effects)) ?? undefined
 }
 
