@@ -40,6 +40,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: node scripts/startos.mjs parity ${{ github.ref == 'refs/heads/main' && '--report' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   s9pk:
     permissions:
