@@ -1,0 +1,144 @@
+# Releasing deadhop payments on StartOS
+
+For maintainers, human or agent. The Umbrel app ([deadhop/umbrel](https://github.com/deadhop/umbrel))
+has a RELEASING.md with the same headings: the two move together.
+
+## How a release reaches StartOS
+
+```mermaid
+flowchart LR
+    T["Tag in a component<br/>deadhop/server vX.Y.Z<br/>deadhop/js dashboard-vX.Y.Z"] --> I["release workflow:<br/>multi-arch image on ghcr.io,<br/>GitHub Release naming it by digest"]
+    I --> F["follow.yml, daily<br/>(here and in deadhop/umbrel)"]
+    F --> P["pull request on follow/&lt;version&gt;<br/>in both repositories"]
+    P --> M["merge both, then tag<br/>vX.Y.Z_N here"]
+    M --> R["release.yml: signed .s9pk files<br/>on a GitHub Release"]
+```
+
+- **A component release never waits for the packages.** The packages follow it.
+- **Target:** a follow pull request within a day of the release, merged and tagged within 7
+  days. A security fix is followed, merged and tagged the same day: start the follow by hand
+  (below).
+- **Both platforms move together:** the same version, revision and images, merged the same
+  day. `just parity` fails while they differ.
+
+## Versions
+
+A package's version is the server version it ships, plus a packaging revision:
+
+| What changed | `release.json` | StartOS shows | Tag | Umbrel shows |
+| --- | --- | --- | --- | --- |
+| New server release 0.2.0 | `version: 0.2.0, revision: 0` | `0.2.0:0` | `v0.2.0_0` | `0.2.0` |
+| Then a new dashboard image, or a packaging-only fix | `revision: 1` | `0.2.0:1` | `v0.2.0_1` | `0.2.0-patch.1` |
+| Next server release 0.3.0 | `version: 0.3.0, revision: 0` | `0.3.0:0` | `v0.3.0_0` | `0.3.0` |
+
+Only `just bump` writes `release.json` and `startos/versions/history.json` (StartOS keeps
+every released version in its version graph). Never edit a digest by hand.
+
+## Follow a release
+
+**Automatically:** `follow.yml` runs every day at 06:17 UTC. When the newest server or
+dashboard release differs from `release.json`, it runs `just bump` and `just check`, then
+pushes `follow/<version>` and opens a pull request. deadhop/umbrel's job does the same on the
+same branch name.
+
+**By hand, now** (a security fix, or a release you don't want to wait a day for). Run it in
+**both** repositories:
+
+```sh
+gh workflow run follow.yml -R deadhop/deadhop-payments-startos
+gh workflow run follow.yml -R deadhop/umbrel
+# a given release, or a pre-release for testing:
+gh workflow run follow.yml -R deadhop/deadhop-payments-startos -f server=v0.2.0 -f dashboard=dashboard-v0.3.0
+```
+
+**Locally**, when the workflow cannot (it does the same thing):
+
+```sh
+git switch -c follow/0.2.0 origin/main
+just bump --server v0.2.0        # or no option: the newest releases
+just check
+git add -A && git commit -m "deadhop-payments 0.2.0" && git push -u origin follow/0.2.0 && gh pr create
+```
+
+## Merge a follow pull request
+
+1. Open the pull request here and its twin in deadhop/umbrel (same branch name).
+2. Both are green: `check`, `parity` and, here, `s9pk` (both architectures built).
+3. Sideload the `.s9pk` from this pull request's `s9pk` artifacts on a test StartOS (below):
+   the service starts, the setup page shows, and with Configure filled in the dashboard signs
+   in. For a server release with new behaviour, create and pay an invoice. Say in the pull
+   request what you checked, or why you skipped it.
+4. Merge the Umbrel one, then this one, then tag main here:
+
+   ```sh
+   git switch main && git pull
+   git tag -a "v$(jq -r .version release.json)_$(jq -r .revision release.json)" -m "deadhop payments $(jq -r '"\(.version):\(.revision)"' release.json)"
+   git push origin --tags
+   ```
+
+   `release.yml` checks the tag against `release.json`, builds both `.s9pk` files signed with
+   the package key (secret `DEV_KEY`) and publishes the GitHub Release.
+
+Stop instead of merging when a check fails twice, the twin is red, or either pull request
+gained commits nobody reviewed.
+
+## A packaging-only fix
+
+A change under `startos/`, `instructions.md` or the profile, with the same images:
+
+1. Make the change on a branch `follow/<version>-patch.<N>`. A profile change goes into
+   deadhop/umbrel too, on the same branch name.
+2. `just bump --revision --notes "what changed for users"` in **both** repositories, so the
+   revision matches.
+3. Pull requests in both, merged and tagged as above.
+
+## Test on a StartOS
+
+A test StartOS 0.4 (an x86 VM from the release ISO, or a spare device) with Fulcrum or
+Electrs. The indexer needs a synced Bitcoin node; a test node on signet or a small chain keeps
+that short.
+
+```sh
+gh run download <run-id> -R deadhop/deadhop-payments-startos   # the pull request's s9pk artifacts
+start-cli --host https://<server> auth login
+start-cli --host https://<server> package install --sideload deadhop-payments_x86_64.s9pk
+```
+
+Or sideload it from the UI: **System → Sideload**.
+
+## The signing key
+
+Every release is signed with the same key (repository secret `DEV_KEY`, an Ed25519 PEM). StartOS
+refuses to update an installed package from a file signed with another key. Keep the key's
+backup with the project's other release secrets; if it is ever lost, users must uninstall and
+reinstall, so say that in the release notes.
+
+## When parity fails
+
+`just parity` compares this repository with deadhop/umbrel: version, revision, images,
+`profile.json` and `scripts/release-lib.mjs`.
+
+- **On a pull request:** the twin pull request is missing or behind. Run the follow job there,
+  or make the same change there.
+- **On main** (`ci` warns, the daily `follow` job fails): one repository was merged without the
+  other. Merge the twin, or bump the lagging one to the same release.
+- **`release-lib.mjs` differs:** it is shared byte for byte. Copy the newer one across in
+  both pull requests.
+
+## The Start9 community registry (later)
+
+Once the beta has run from these releases, the package can be submitted to the Start9
+community registry by email to submissions@start9.com, with this repository's URL. Start9 then
+forks it into the `Start9-Community` organization, and **the fork becomes the package's
+upstream**: from then on every release is a pull request to that fork (with a `model: <id>`
+line for AI-written changes), which they build and publish. This repository keeps
+`release.json`, the follow job and the parity check; each merged follow pull request here is
+then also opened against the fork.
+
+## Rules for agents
+
+- Follow these steps; never edit `release.json`, `history.json` or a digest by hand.
+- Never merge a follow pull request whose twin is red or missing, and never merge past a failing
+  check: rerun once, then stop and report.
+- Merging and tagging are maintainer actions: do them only when a maintainer asked for that
+  release. Never print or copy the signing key.

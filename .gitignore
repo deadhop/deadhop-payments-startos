@@ -1,0 +1,8 @@
+*.s9pk
+node_modules/
+javascript/
+ncc-cache
+docker-images
+.cache/
+.startos/
+.DS_Store

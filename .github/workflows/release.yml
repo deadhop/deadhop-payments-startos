@@ -1,0 +1,59 @@
+# Release: push a tag vX.Y.Z_N matching release.json (version X.Y.Z, revision
+# N) on main. This builds and signs the .s9pk for x86_64 and aarch64 with
+# Start9's build workflow, using the package's signing key (secret DEV_KEY:
+# every release must be signed with the same key, or StartOS will not update
+# an installed package), and attaches both to a GitHub Release for
+# sideloading.
+name: release
+
+on:
+  push:
+    tags: ['v*_*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag matches release.json
+        run: |
+          want="v$(jq -r .version release.json)_$(jq -r .revision release.json)"
+          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "release.json says $want, the tag is $GITHUB_REF_NAME" >&2; exit 1; }
+
+  s9pk:
+    needs: version
+    permissions:
+      contents: read
+    uses: Start9Labs/start-technologies/.github/workflows/build.yml@master
+    secrets:
+      DEV_KEY: ${{ secrets.DEV_KEY }}
+
+  publish:
+    needs: s9pk
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: s9pk
+          merge-multiple: true
+      - name: GitHub Release
+        run: |
+          ls -la s9pk
+          files=(s9pk/*.s9pk)
+          [ "${#files[@]}" -eq 2 ] || { echo "expected 2 .s9pk files, got ${#files[@]}" >&2; exit 1; }
+          sha256sum "${files[@]}" > s9pk/SHA256SUMS
+          flags=()
+          case "$(jq -r .version release.json)" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" s9pk/SHA256SUMS "${flags[@]}" \
+            --title "deadhop payments $(jq -r '"\(.version):\(.revision)"' release.json)" \
+            --notes "$(jq -r .notes release.json)
+
+          Sideload in StartOS: System → Sideload, then pick the file for your server's architecture (x86_64 or aarch64)."

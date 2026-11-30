@@ -1,0 +1,5 @@
+{
+  "extends": "@start9labs/start-sdk/tsconfig.base.json",
+  "compilerOptions": { "resolveJsonModule": true },
+  "include": ["startos/**/*.ts", "startos/**/*.json", "release.json", "profile.json"]
+}
