@@ -95,7 +95,8 @@ git tag -a vX.Y.Z-rc.N_0 -m "deadhop payments X.Y.Z-rc.N:0 (pre-release)" && git
 ```
 
 Sideload it on the test StartOS over the current version, and check that the service key, the
-settings and the invoices survive. Pre-releases never go to main.
+settings and the invoices survive. Pre-releases never go to main as the shipped version; they stay
+in `startos/versions/history.json`, so an install of one can update to the release.
 
 ## A packaging-only fix
 
@@ -123,7 +124,8 @@ Or sideload it from the UI: **Sideload** (top bar).
 
 ## The signing key
 
-Every release is signed with the same key (repository secret `DEV_KEY`, an Ed25519 PEM), so
+Every release is signed with the same key (repository secret `DEV_KEY`, an Ed25519 PEM; StartOS
+shows it as `SHA256:JNnkNV7moc8G6sjCIecE0D/hbW7YsNqBxBq6DsaiFqM`), so
 users who trust it once see every later release as signed by a known developer. Pull-request
 builds use a throwaway key and show as *Unknown key*. StartOS 0.4.2.1 still offers **Update** for a
 file signed by another key (tested: rc.1 from a pull request, updated to the release-signed
