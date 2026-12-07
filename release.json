@@ -1,9 +1,9 @@
 {
-  "version": "0.2.3",
+  "version": "0.3.1",
   "revision": 0,
   "images": {
-    "server": "ghcr.io/deadhop/server:0.2.3@sha256:d1c47e0cc598facfd34254542f60ec5561adec11ac147570fa0d1c69c0dd73e2",
-    "dashboard": "ghcr.io/deadhop/dashboard:0.3.0@sha256:9268340deaefa90ce0183352177f40003b5b539a16a1d8c06452abc0dcb97137"
+    "server": "ghcr.io/deadhop/server:0.3.1@sha256:3a8c82397ad2165a4e9f92dbafe586969fa69251932344186875718007533d03",
+    "dashboard": "ghcr.io/deadhop/dashboard:0.4.0@sha256:766156f22bd0162a4c11d2e5ed2813e62090234824e66a5cde18eb27a5aee093"
   },
-  "notes": "deadhop server 0.2.3 (https://github.com/deadhop/server/releases/tag/v0.2.3) with dashboard 0.3.0 (https://github.com/deadhop/js/releases/tag/dashboard-v0.3.0)."
+  "notes": "deadhop server 0.3.1 (https://github.com/deadhop/server/releases/tag/v0.3.1) with dashboard 0.4.0 (https://github.com/deadhop/js/releases/tag/dashboard-v0.4.0)."
 }
