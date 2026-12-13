@@ -1,7 +1,7 @@
 # Releasing deadhop payments on StartOS
 
 For maintainers, human or agent. The Umbrel app ([deadhop/umbrel](https://github.com/deadhop/umbrel))
-has a RELEASING.md with the same headings: the two move together.
+has a RELEASING.md with the same headings, and the two move together.
 
 ## How a release reaches StartOS
 
@@ -14,16 +14,17 @@ flowchart LR
     M --> R["release.yml: signed .s9pk files<br/>on a GitHub Release"]
 ```
 
-- **A component release never waits for the packages.** The packages follow it.
-- **Target:** a follow pull request within a day of the release, merged and tagged within 7
-  days. A security fix is followed, merged and tagged the same day: start the follow by hand
-  (below).
-- **Both platforms move together:** the same version, revision and images, merged the same
-  day. `just parity` fails while they differ.
+A component release never waits for the packages. The packages follow it, and both platforms
+move together, with the same version, revision and images, merged the same day. `just parity`
+fails while they differ.
+
+The target is a follow pull request within a day of the release, merged and tagged within 7
+days. A security fix is followed, merged and tagged the same day, so start that follow by hand
+(below).
 
 ## Versions
 
-A package's version is the server version it ships, plus a packaging revision:
+A package's version is the server version it ships, plus a packaging revision.
 
 | What changed | `release.json` | StartOS shows | Tag | Umbrel shows |
 | --- | --- | --- | --- | --- |
@@ -36,15 +37,16 @@ every released version in its version graph). Never edit a digest by hand.
 
 ## Follow a release
 
-**Automatically:** `follow.yml` runs every day at 06:17 UTC. When the newest server or
+`follow.yml` runs automatically every day at 06:17 UTC. When the newest server or
 dashboard release differs from `release.json`, it runs `just bump` and `just check`, then
-pushes `follow/<version>` and opens a pull request. Where the organization does not let GitHub Actions open pull requests, it opens an
-issue instead, titled *Follow: … is ready on follow/<version>*, whose first line opens the pull
-request in one click; CI has already run on the branch. deadhop/umbrel's job does the same on the
+pushes `follow/<version>` and opens a pull request. Where the organization does not let GitHub
+Actions open pull requests, it opens an issue instead, titled *Follow: … is ready on
+follow/<version>*. The issue's first line opens the pull request in one click, and CI has already
+run on the branch. deadhop/umbrel's job does the same on the
 same branch name.
 
-**By hand, now** (a security fix, or a release you don't want to wait a day for). Run it in
-**both** repositories:
+To follow a release by hand, now (a security fix, or a release you don't want to wait a day
+for), run the workflow in **both** repositories.
 
 ```sh
 gh workflow run follow.yml -R deadhop/deadhop-payments-startos
@@ -53,7 +55,7 @@ gh workflow run follow.yml -R deadhop/umbrel
 gh workflow run follow.yml -R deadhop/deadhop-payments-startos -f server=v0.2.0 -f dashboard=dashboard-v0.3.0
 ```
 
-**Locally**, when the workflow cannot (it does the same thing):
+When the workflow cannot run, do the same thing locally.
 
 ```sh
 git switch -c follow/0.2.0 origin/main
@@ -64,22 +66,21 @@ git add -A && git commit -m "deadhop-payments 0.2.0" && git push -u origin follo
 
 ## Merge a follow pull request
 
-Two things to expect on a pull request the job opened:
+Because the bot opened the job's pull request, GitHub holds its `pull_request` checks until a
+maintainer approves them (**Approve workflows to run** on the pull request). The
+`workflow_dispatch` run the job started is already there.
 
-- GitHub holds its `pull_request` checks until a maintainer approves them (**Approve workflows to
-  run** on the pull request): the bot opened it. The `workflow_dispatch` run the job started is
-  already there.
-- On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
-  since the two jobs push a little apart. If the twin never comes, it fails: run the other
-  repository's follow job.
+On a `follow/` branch, `parity` waits up to 10 minutes for the twin branch before comparing,
+since the two jobs push a little apart. If the twin never comes, it fails. Then run the other
+repository's follow job.
 
 1. Open the pull request here and its twin in deadhop/umbrel (same branch name).
-2. Both are green: `check`, `parity` and, here, `s9pk` (both architectures built).
-3. Sideload the `.s9pk` from this pull request's `s9pk` artifacts on a test StartOS (below):
-   the service starts, the setup page shows, and with Configure filled in the dashboard signs
-   in. For a server release with new behaviour, create and pay an invoice. Say in the pull
+2. Check that both are green: `check`, `parity` and, here, `s9pk` (both architectures built).
+3. Sideload the `.s9pk` from this pull request's `s9pk` artifacts on a test StartOS (below).
+   The service should start, the setup page show, and with Configure filled in the dashboard
+   should sign in. For a server release with new behaviour, create and pay an invoice. Say in the pull
    request what you checked, or why you skipped it.
-4. Merge the Umbrel one, then this one, then tag main here:
+4. Merge the Umbrel one, then this one, then tag main here.
 
    ```sh
    git switch main && git pull
@@ -96,7 +97,7 @@ gained commits nobody reviewed.
 ## Test a release candidate
 
 Before a final release, a pre-release (`vX.Y.Z-rc.N`, `dashboard-vX.Y.Z-rc.N`) can be packaged on a
-branch, and tagged there to exercise `release.yml` (it publishes a GitHub pre-release):
+branch, and tagged there to exercise `release.yml` (it publishes a GitHub pre-release).
 
 ```sh
 git switch -c follow/X.Y.Z-rc.N origin/main
@@ -106,12 +107,12 @@ git tag -a vX.Y.Z-rc.N_0 -m "deadhop payments X.Y.Z-rc.N:0 (pre-release)" && git
 ```
 
 Sideload it on the test StartOS over the current version, and check that the service key, the
-settings and the invoices survive. Pre-releases never go to main as the shipped version; they stay
+settings and the invoices survive. Pre-releases never go to main as the shipped version. They stay
 in `startos/versions/history.json`, so an install of one can update to the release.
 
 ## A packaging-only fix
 
-A change under `startos/`, `instructions.md` or the profile, with the same images:
+This covers a change under `startos/`, `instructions.md` or the profile, with the same images.
 
 1. Make the change on a branch `follow/<version>-patch.<N>`. A profile change goes into
    deadhop/umbrel too, on the same branch name.
@@ -121,8 +122,8 @@ A change under `startos/`, `instructions.md` or the profile, with the same image
 
 ## Test on a StartOS
 
-A test StartOS 0.4 (an x86 VM from the release ISO, or a spare device) with Fulcrum or
-Electrs. The indexer needs a synced Bitcoin node; a test node on signet or a small chain keeps
+Use a test StartOS 0.4 (an x86 VM from the release ISO, or a spare device) with Fulcrum or
+Electrs. The indexer needs a synced Bitcoin node, and a test node on signet or a small chain keeps
 that short.
 
 ```sh
@@ -131,7 +132,7 @@ start-cli --host https://<server> auth login
 start-cli --host https://<server> package install --sideload deadhop-payments_x86_64.s9pk
 ```
 
-Or sideload it from the UI: **Sideload** (top bar).
+Or sideload it from the UI with **Sideload** (top bar).
 
 ## The signing key
 
@@ -141,35 +142,37 @@ users who trust it once see every later release as signed by a known developer. 
 builds use a throwaway key and show as *Unknown key*. StartOS 0.4.2.1 still offers **Update** for a
 file signed by another key (tested: rc.1 from a pull request, updated to the release-signed
 rc.2:1, settings and data kept), but warns that it is untrusted. Keep the key's backup with the
-project's other release secrets; a lost key means every user sees an unknown signer from then on,
+project's other release secrets. A lost key means every user sees an unknown signer from then on,
 so say that in the release notes.
 
 ## When parity fails
 
-`just parity` compares this repository with deadhop/umbrel: version, revision, images,
-`profile.json` and `scripts/release-lib.mjs`.
+`just parity` compares the version, revision, images, `profile.json` and
+`scripts/release-lib.mjs` of this repository with deadhop/umbrel.
 
-- **On a pull request:** the twin pull request is missing or behind. Run the follow job there,
-  or make the same change there.
-- **On main** (`ci` warns, the daily `follow` job fails): one repository was merged without the
-  other. Merge the twin, or bump the lagging one to the same release.
-- **`release-lib.mjs` differs:** it is shared byte for byte. Copy the newer one across in
-  both pull requests.
+On a pull request, a failure means the twin pull request is missing or behind. Run the follow
+job there, or make the same change there.
+
+On main, `ci` warns and the daily `follow` job fails when one repository was merged without the
+other. Merge the twin, or bump the lagging one to the same release.
+
+`release-lib.mjs` is shared byte for byte. If it differs, copy the newer one across in both pull
+requests.
 
 ## The Start9 community registry (later)
 
 Once the beta has run from these releases, the package can be submitted to the Start9
 community registry by email to submissions@start9.com, with this repository's URL. Start9 then
 forks it into the `Start9-Community` organization, and **the fork becomes the package's
-upstream**: from then on every release is a pull request to that fork (with a `model: <id>`
+upstream**. From then on every release is a pull request to that fork (with a `model: <id>`
 line for AI-written changes), which they build and publish. This repository keeps
-`release.json`, the follow job and the parity check; each merged follow pull request here is
+`release.json`, the follow job and the parity check, and each follow pull request merged here is
 then also opened against the fork.
 
 ## Rules for agents
 
-- Follow these steps; never edit `release.json`, `history.json` or a digest by hand.
-- Never merge a follow pull request whose twin is red or missing, and never merge past a failing
-  check: rerun once, then stop and report.
-- Merging and tagging are maintainer actions: do them only when a maintainer asked for that
-  release. Never print or copy the signing key.
+Follow these steps. Never edit `release.json`, `history.json` or a digest by hand.
+Never merge a pull request whose twin is red or missing, and never merge past a failing check.
+Rerun once, then stop and report.
+Merging and tagging are maintainer actions. Do them only when a maintainer asked for that
+release. Never print or copy the signing key.
