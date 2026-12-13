@@ -6,3 +6,12 @@ docker-images
 .cache/
 .startos/
 .DS_Store
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+*.key
+*.nsec

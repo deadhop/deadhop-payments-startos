@@ -22,7 +22,7 @@ const inputSpec = InputSpec.of({
               'Its address as this server reaches it: an IP address or a hostname.',
             default: null,
             required: true,
-            placeholder: '192.168.1.10',
+            placeholder: '192.0.2.10',
           }),
           port: Value.number({
             name: 'Port',
