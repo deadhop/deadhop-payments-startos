@@ -1,5 +1,9 @@
 # deadhop payments
 
+> **Beta.** deadhop is beta software, and there could be bugs. It has only been tested with
+> small amounts: start small, with sums you can afford to lose. Known problems are in the open
+> issues: https://github.com/deadhop/server/issues
+
 deadhop issues invoices and reports payments. It never listens on a port. Customers and you
 reach it only through Nostr relays. Payments go to your own wallet.
 
