@@ -16,6 +16,11 @@ On-chain bitcoin payments from a service with no open port, packaged for
 
 </div>
 
+> [!WARNING]
+> **Beta.** deadhop is beta software, and there could be bugs. It has only been tested with
+> small amounts: start small, with sums you can afford to lose. Known problems are in the
+> [open issues](https://github.com/deadhop/deadhop-payments-startos/issues); please report anything else you find.
+
 This package runs [deadhop](https://github.com/deadhop/server) and its dashboard on StartOS
 0.4. Payments go to your own wallet's account public key: nothing on the server can spend
 them. It needs Fulcrum or Electrs on the same server.
