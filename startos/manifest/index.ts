@@ -16,7 +16,7 @@ export const manifest = setupManifest({
     },
     long: {
       en_US:
-        'deadhop issues invoices, watches the chain through your Electrum server (electrs or Fulcrum) and reports payments, much as BTCPay Server does for simple invoicing. It never listens on a port: customers and you reach it only through Nostr relays, encrypted end to end, using ContextVM (MCP over Nostr). Payments go to your own wallet: you give it your account public key, and nothing on this server can spend what you receive.',
+        'Beta: deadhop is beta software, and there could be bugs. It has only been tested with small amounts, so start small, with sums you can afford to lose. Known problems are in the open issues at https://github.com/deadhop/server/issues. deadhop issues invoices, watches the chain through your Electrum server (electrs or Fulcrum) and reports payments, much as BTCPay Server does for simple invoicing. It never listens on a port: customers and you reach it only through Nostr relays, encrypted end to end, using ContextVM (MCP over Nostr). Payments go to your own wallet: you give it your account public key, and nothing on this server can spend what you receive.',
     },
   },
   volumes: ['main', 'public'],
