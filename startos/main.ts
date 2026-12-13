@@ -5,6 +5,7 @@ import {
   selectedIndexer,
   serverUser,
   settings,
+  torSocks,
   uiPort,
 } from './utils'
 
@@ -38,6 +39,15 @@ export const main = sdk.setupMain(async ({ effects }) => {
     ...entered,
   }
   if (electrum) env.DEADHOP_ELECTRUM = electrum
+  // What only this package knows: StartOS runs the service, the dashboard
+  // listens in the same container, an indexer chosen from this server is on
+  // it (one entered by hand is not), and where the Tor service's proxy is.
+  env.DEADHOP_PLATFORM = 'startos'
+  env.DEADHOP_EXPECTED_LISTENERS = `${uiPort}:dashboard`
+  if (electrum && indexer && indexer !== 'external')
+    env.DEADHOP_ELECTRUM_ON_DEVICE = indexer
+  const tor = await torSocks(effects)
+  if (tor) env.DEADHOP_TOR_PROXY = `socks5://${tor}`
   if (external?.tls && external.fingerprint)
     env.DEADHOP_ELECTRUM_CERT_SHA256 = external.fingerprint
 
