@@ -22,21 +22,21 @@ On-chain bitcoin payments from a service with no open port, packaged for
 > [open issues](https://github.com/deadhop/deadhop-payments-startos/issues); please report anything else you find.
 
 This package runs [deadhop](https://github.com/deadhop/server) and its dashboard on StartOS
-0.4. Payments go to your own wallet's account public key: nothing on the server can spend
+0.4. Payments go to your own wallet's account public key, and nothing on the server can spend
 them. It needs Fulcrum or Electrs on the same server.
 
 ## Install
 
 1. Download `deadhop-payments_x86_64.s9pk` (or `_aarch64`) from the
    [releases page](https://github.com/deadhop/deadhop-payments-startos/releases).
-2. In StartOS: **Sideload** (top bar), and pick the file. Releases are signed by
-   `SHA256:JNnkNV7moc8G6sjCIecE0D/hbW7YsNqBxBq6DsaiFqM`: check that StartOS shows this signer.
+2. In StartOS, choose **Sideload** (top bar) and pick the file. Releases are signed by
+   `SHA256:JNnkNV7moc8G6sjCIecE0D/hbW7YsNqBxBq6DsaiFqM`. Check that StartOS shows this signer.
 3. Run the **Choose indexer** task (Fulcrum or Electrs), then start the service.
 4. Open the **Dashboard** interface. Its setup page asks a few questions and lists what to
    enter in **Actions & Config → Configure**.
 
-Every step, with what to check before your first real payment:
-[Run it on StartOS](https://deadhop.run/docs/deploy-startos.html).
+[Run it on StartOS](https://deadhop.run/docs/deploy-startos.html) has every step, with what to
+check before your first real payment.
 
 ## Updates
 
@@ -46,10 +46,10 @@ release (the same day for a security fix). Sideload the new release over the ins
 
 ## Problems
 
-- With the package itself (installing, Configure, updates on StartOS):
-  [open an issue here](https://github.com/deadhop/deadhop-payments-startos/issues).
-- With deadhop's behaviour (invoices, payments, the dashboard):
-  [deadhop/server](https://github.com/deadhop/server/issues).
+For problems with the package itself (installing, Configure, updates on StartOS),
+[open an issue here](https://github.com/deadhop/deadhop-payments-startos/issues). Problems with
+deadhop's behaviour (invoices, payments, the dashboard) go to
+[deadhop/server](https://github.com/deadhop/server/issues).
 
 ## This repository
 
