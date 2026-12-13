@@ -13,11 +13,9 @@ const defaultRelays =
 
 export const main = sdk.setupMain(async ({ effects }) => {
   const store = await storeJson.read().const(effects)
-  const { DEADHOP_DASHBOARD_RELAYS, ...entered } = store?.settings ?? {}
-  const dashboardRelays =
-    DEADHOP_DASHBOARD_RELAYS ??
-    settings.find((s) => s.name === 'DEADHOP_DASHBOARD_RELAYS')?.default ??
-    ''
+  // 0.3.2:0 stored a dashboard-only relay list; the dashboard follows DEADHOP_RELAYS again.
+  const { DEADHOP_DASHBOARD_RELAYS: _dashboardOnly, ...entered } =
+    store?.settings ?? {}
   const indexer = await selectedIndexer(effects)
   // An indexer on this server: its bridge address, on mainnet (the only
   // chain StartOS's Bitcoin runs). An external one: the address and network
@@ -126,7 +124,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       exec: {
         command: sdk.useEntrypoint(),
         env: {
-          DEADHOP_DASHBOARD_RELAYS: dashboardRelays,
+          DEADHOP_RELAYS: env.DEADHOP_RELAYS,
           DEADHOP_DASHBOARD_PLATFORM: 'startos',
         },
       },
