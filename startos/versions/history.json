@@ -30,5 +30,9 @@
   {
     "version": "0.3.3:0",
     "notes": "deadhop server 0.3.3 (https://github.com/deadhop/server/releases/tag/v0.3.3) with dashboard 0.4.2 (https://github.com/deadhop/js/releases/tag/dashboard-v0.4.2)."
+  },
+  {
+    "version": "0.3.3:1",
+    "notes": "Packaging"
   }
 ]
