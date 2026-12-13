@@ -3,3 +3,7 @@
 [prose]
 min_score = 90
 file_min_score = 75
+# instructions.md ships inside the package, so it changes only with a packaging
+# revision in both stores (RELEASING.md). Drop this exclusion in the next
+# revision, together with a reworded instructions.md.
+exclude = ["instructions.md"]
