@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// deadhop payments for StartOS: bump, check and parity.
+// A deadhop StartOS package: bump, check and parity. The same file in every
+// deadhop/*-startos repository; the package id in startos/manifest picks the
+// app in scripts/release-lib.mjs (APPS).
 //
-//   node scripts/startos.mjs bump [--server TAG] [--dashboard TAG] [--pre] [--revision --notes TEXT]
+//   node scripts/startos.mjs bump [--<image> TAG …] [--pre] [--revision --notes TEXT]
 //   node scripts/startos.mjs check [--offline]
 //   node scripts/startos.mjs parity [--report]
 //
@@ -13,24 +15,26 @@ import process from 'node:process';
 import {
   NoRelease,
   Problem,
+  appOf,
   checkImage,
   differences,
   findRelease,
   followBranch,
+  imageKinds,
+  isFollowBranch,
   knownSettings,
   nextRelease,
   otherFile,
   platformVersion,
   readRelease,
   releaseNotes,
+  settingNames,
   writeRelease,
 } from './release-lib.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const rel = (...p) => path.join(ROOT, ...p);
 const read = (...p) => fs.readFileSync(rel(...p), 'utf8');
-/** Settings the package sets itself, never offered to the user. */
-const FIXED = ['DEADHOP_ELECTRUM', 'DEADHOP_NETWORK', 'DEADHOP_DASHBOARD_PLATFORM'];
 
 function args(argv) {
   const out = { _: [] };
@@ -53,22 +57,22 @@ function packageId() {
 // ---- bump ----
 
 async function bump(o) {
-  const current = readRelease(rel('release.json'));
+  const id = packageId();
+  const current = readRelease(rel('release.json'), id);
   let next;
   if (o.revision) {
     if (!o.notes) throw new Problem('--revision needs --notes: what changed in the packaging');
     next = { ...current, revision: current.revision + 1, notes: o.notes };
   } else {
-    let server, dashboard;
+    const found = {};
     try {
-      server = await findRelease('server', { tag: o.server ?? null, pre: !!o.pre });
-      dashboard = await findRelease('dashboard', { tag: o.dashboard ?? null, pre: !!o.pre });
+      for (const kind of imageKinds(id)) found[kind] = await findRelease(id, kind, { tag: o[kind] ?? null, pre: !!o.pre });
     } catch (e) {
       if (!(e instanceof NoRelease)) throw e;
       console.log(`nothing to follow: ${e.message}`);
       return;
     }
-    next = nextRelease(current, server, dashboard, o.notes ?? releaseNotes(server, dashboard));
+    next = nextRelease(id, current, found, o.notes ?? releaseNotes(id, found));
   }
   if (!next) {
     console.log(`up to date (${platformVersion(current, 'startos')})`);
@@ -82,7 +86,7 @@ async function bump(o) {
   }
   writeRelease(rel('release.json'), next);
   console.log(`${platformVersion(current, 'startos')} → ${platformVersion(next, 'startos')}`);
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `branch=${followBranch(next)}\nversion=${platformVersion(next, 'startos')}\n`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `branch=${followBranch(id, next)}\nversion=${platformVersion(next, 'startos')}\n`);
 }
 
 // ---- check ----
@@ -95,7 +99,7 @@ async function check(o) {
 
   let release;
   try {
-    release = readRelease(rel('release.json'));
+    release = readRelease(rel('release.json'), id);
   } catch (e) {
     fail('release.json', e.message);
   }
@@ -107,18 +111,18 @@ async function check(o) {
 
   const profile = JSON.parse(read('profile.json'));
   const main = read('startos/main.ts');
-  for (const k of FIXED) if (!main.includes(k)) fail('startos/main.ts', `sets ${k}`);
+  for (const k of appOf(id).fixed) if (!main.includes(k)) fail('startos/main.ts', `sets ${k}`);
 
   if (release && !o.offline) {
-    const used = new Set([...main.matchAll(/DEADHOP_[A-Z0-9_]+/g)].map((m) => m[0]));
+    const used = settingNames(id, main);
     for (const s of profile.settings) used.add(s.name);
     try {
-      const known = knownSettings(release, rel('.cache'));
-      for (const k of [...used].sort()) if (!known.has(k)) fail(id, `${k} is not a setting of the released server or dashboard`);
+      const known = knownSettings(id, release, rel('.cache'));
+      for (const k of [...used].sort()) if (!known.has(k)) fail(id, `${k} is not a setting of the released code`);
     } catch (e) {
       fail(id, `reading the released sources: ${e.message}`);
     }
-    for (const k of ['server', 'dashboard']) {
+    for (const k of imageKinds(id)) {
       try {
         await checkImage(release.images[k]);
       } catch (e) {
@@ -155,14 +159,14 @@ async function parity(o) {
   const id = packageId();
   const branch = gitBranch();
   const repo = 'deadhop/umbrel';
-  const files = await Promise.all([`releases/${id}.json`, `profile/${id}.json`, 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: 10 * 60_000 })));
+  const files = await Promise.all([`releases/${id}.json`, `profile/${id}.json`, 'scripts/release-lib.mjs'].map((f) => otherFile(repo, f, branch, { wait: isFollowBranch(id, branch) ? 10 * 60_000 : 0 })));
   let out = [];
   if (files.some((f) => f === null)) {
     out = [`${repo} has no releases/${id}.json, profile/${id}.json or scripts/release-lib.mjs on ${branch} or main`];
   } else {
-    const mine = { release: readRelease(rel('release.json')), profile: JSON.parse(read('profile.json')), lib: read('scripts', 'release-lib.mjs') };
+    const mine = { release: readRelease(rel('release.json'), id), profile: JSON.parse(read('profile.json')), lib: read('scripts', 'release-lib.mjs') };
     const theirs = { release: JSON.parse(files[0].text), profile: JSON.parse(files[1].text), lib: files[2].text };
-    out = differences(mine, theirs).map((d) => `${id} vs ${repo}@${files[0].ref}: ${d}`);
+    out = differences(id, mine, theirs).map((d) => `${id} vs ${repo}@${files[0].ref}: ${d}`);
     if (!out.length) console.log(`✓ ${id} matches ${repo}@${files[0].ref} (${platformVersion(mine.release, 'startos')})`);
   }
   if (!out.length) return;
