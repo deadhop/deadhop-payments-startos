@@ -1,5 +1,5 @@
 import { sdk } from './sdk'
-import { selectedIndexer } from './utils'
+import { selectedIndexer, usesTor } from './utils'
 
 // One Electrum server, chosen in "Choose indexer": either is optional until
 // chosen, then required to be running.
@@ -33,6 +33,23 @@ const fulcrum = sdk.Dependency.optional('fulcrum', {
     (await selectedIndexer(effects)) === 'fulcrum',
 })
 
+// The Tor service, for Relays through Tor: required to run while it is on.
+const tor = sdk.Dependency.optional('tor', {
+  description: {
+    en_US:
+      'The Tor proxy deadhop sends relay connections through when Relays through Tor is on.',
+  },
+  metadata: {
+    title: 'Tor',
+    icon: 'https://raw.githubusercontent.com/Start9Labs/tor-startos/master/icon.svg',
+  },
+  versionRange: '>=0.4.9.12:2',
+  kind: 'running',
+  healthChecks: [],
+  enabled: async ({ effects }) => usesTor(effects),
+})
+
 export const dependencies = sdk.Dependencies.of()
   .addDependency(electrs)
   .addDependency(fulcrum)
+  .addDependency(tor)

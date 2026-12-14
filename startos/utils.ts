@@ -35,6 +35,29 @@ export async function selectedIndexer(
   return (await storeJson.read((s) => s.indexer).const(effects)) ?? undefined
 }
 
+/**
+ * The Tor service's SOCKS proxy (`<ip>:9050` on the bridge), or null while
+ * it is not installed: the host id and port tor-startos publishes for
+ * dependents.
+ */
+export const torSocks = (effects: T.Effects) =>
+  sdk.host
+    .getBridgeAddress(effects, {
+      packageId: 'tor',
+      hostId: 'socks',
+      internalPort: 9050,
+      ssl: false,
+    })
+    .const()
+
+/** Relays through Tor is on in Configure. */
+export async function usesTor(effects: T.Effects): Promise<boolean> {
+  const on = await storeJson
+    .read((s) => s.settings?.DEADHOP_USE_TOR)
+    .const(effects)
+  return on === 'true'
+}
+
 /** The indexer's bridge address (`<ip>:50001`), or null while it is not running. */
 export const electrumBridge = (effects: T.Effects, indexer: Indexer) =>
   sdk.host
