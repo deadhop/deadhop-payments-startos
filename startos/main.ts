@@ -56,13 +56,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'server' },
     sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'server',
         mountpoint: '/data',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'public',
+        volume: sdk.volumes.public,
         subpath: null,
         mountpoint: '/public',
         readonly: false,
@@ -73,7 +73,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'dashboard' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'public',
+      volume: sdk.volumes.public,
       subpath: null,
       mountpoint: '/public',
       readonly: true,
