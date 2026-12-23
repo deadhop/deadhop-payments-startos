@@ -2,12 +2,12 @@
 
 ## Reporting a vulnerability
 
-Please don't open a public issue for a vulnerability. Report it privately instead:
+Please don't open a public issue for a vulnerability. Report it privately instead.
 
-- **This StartOS package** (the manifest, the daemons, the actions, how it mounts volumes or
-  reaches Tor and the Electrum server): email bitcoin@ruxal.de. It is read, and you get an
+- For this StartOS package (the manifest, the daemons, the actions, how it mounts volumes or
+  reaches Tor and the Electrum server), email bitcoin@ruxal.de. It is read, and you get an
   answer within a few days.
-- **deadhop itself** (the service, the dashboard, the client libraries): report privately to
+- For deadhop itself (the service, the dashboard, the client libraries), report privately to
   the maintainer, [dskvr](https://github.com/dskvr). Until a dedicated channel is listed here,
   send it to the package contact above and it is passed on to the maintainer.
 
